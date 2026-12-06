@@ -255,7 +255,7 @@ def write_report(out: Path) -> None:
         f"consistent **{dec['consistent']:,}** ({dec['consistent'] / n:.1%}), "
         f"uncertain **{dec['uncertain']:,}** ({dec['uncertain'] / n:.1%}), "
         f"suspicious **{dec['suspicious']:,}** ({dec['suspicious'] / n:.1%})"
-        + (f"; {stable:,} suspicious spans are suspicious at a majority of the candidate layers"
+        + (f"; {stable:,} suspicious spans are suspicious at at least half of the candidate layers"
            if stable is not None else ""),
         "",
         _md_table(per_label),

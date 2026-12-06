@@ -3,8 +3,8 @@
     python -m steer_verify.compare runs/qwen3-0.6b_full/results runs/qwen3-8b_plain_last/results \
         --out runs/cross_model_suspicious.csv
 
-Writes the spans that both runs call suspicious, with the same suggested label, at a majority
-of each run's candidate layers -- the shortlist least likely to be an artefact of one model or
+Writes the spans that both runs call suspicious, with the same suggested label, at at least
+half of each run's candidate layers -- the shortlist least likely to be an artefact of one model or
 one layer -- sorted by the second run's strength, and prints the agreement statistics.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ def main() -> None:
     out = out.sort_values("strength", ascending=False)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(args.out, index=False)
-    print(f"\nshortlist (both runs, same suggestion, majority of layers): {len(out):,} spans "
+    print(f"\nshortlist (both runs, same suggestion, >= half of the layers): {len(out):,} spans "
           f"-> {args.out}")
     print(out.groupby(["label", "suggested_label"]).size().sort_values(ascending=False)
           .head(10).to_string())
