@@ -1,0 +1,23 @@
+# Throwaway pod for copying results off the PVC; ./run.sh fetch creates and deletes it.
+# The PVC is ReadWriteOnce: this pod can only start once the Job's pod has finished.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: steering-repre-fetch
+spec:
+  containers:
+    - name: shell
+      image: alpine:3.20
+      # Exits on its own after 2h; NRP forbids idle pods, and run.sh deletes it right away.
+      command: ["sh", "-c", "sleep 7200"]
+      resources:
+        requests: {cpu: "1", memory: 1Gi}
+        limits: {cpu: "1", memory: 1Gi}
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: ${PVC_NAME}
+  restartPolicy: Never

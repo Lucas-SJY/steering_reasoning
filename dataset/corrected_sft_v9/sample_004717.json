@@ -1,0 +1,192 @@
+{
+ "id": "sample_004717",
+ "model": "DeepSeek-R1",
+ "question": "Return your final response within \\boxed{}. Compute\n\\[\\sum_{n = 2}^{10000} \\frac{1}{n \\sqrt{n - 1} + (n - 1) \\sqrt{n}}.\\]",
+ "spans": [
+  {
+   "start": 0,
+   "end": 1,
+   "label": "restating_problem",
+   "text": "Alright, let me try to figure out this sum. The problem is to compute the sum from n=2 to 10000 of 1 divided by [n times the square root of (n-1) plus (n-1) times the square root of n].",
+   "token_count": 39
+  },
+  {
+   "start": 2,
+   "end": 2,
+   "label": "reflecting",
+   "text": "Hmm, that looks a bit complicated.",
+   "token_count": 6
+  },
+  {
+   "start": 3,
+   "end": 6,
+   "label": "restating_problem",
+   "text": "Let me write it down again to visualize better: \\[\n\\sum_{n = 2}^{10000} \\frac{1}{n \\sqrt{n - 1} + (n - 1) \\sqrt{n}}\n\\] First, I notice that the denominator has two terms: one is n multiplied by sqrt(n-1), and the other is (n-1) multiplied by sqrt(n). Both terms involve n and n-1 with square roots.",
+   "token_count": 55
+  },
+  {
+   "start": 7,
+   "end": 7,
+   "label": "reflecting",
+   "text": "Maybe there's a way to simplify this expression by rationalizing the denominator or finding a telescoping series.",
+   "token_count": 17
+  },
+  {
+   "start": 8,
+   "end": 9,
+   "label": "recalling_knowledge",
+   "text": "Rationalizing the denominator often helps when there are square roots involved. To rationalize, I can multiply the numerator and the denominator by the conjugate of the denominator.",
+   "token_count": 27
+  },
+  {
+   "start": 10,
+   "end": 25,
+   "label": "logical_deduction",
+   "text": "The conjugate here would be [n sqrt(n-1) - (n-1) sqrt(n)]. Let me try that. So, if I take the original fraction: \\[\n\\frac{1}{n \\sqrt{n - 1} + (n - 1) \\sqrt{n}}\n\\] and multiply numerator and denominator by the conjugate: \\[\n\\frac{1 \\times [n \\sqrt{n - 1} - (n - 1) \\sqrt{n}]}{[n \\sqrt{n - 1} + (n - 1) \\sqrt{n}][n \\sqrt{n - 1} - (n - 1) \\sqrt{n}]}\n\\] Now, the denominator becomes a difference of squares: \\[\n[n \\sqrt{n - 1}]^2 - [(n - 1) \\sqrt{n}]^2\n\\] Let me compute that: First term squared: \\( n^2 (n - 1) \\) Second term squared: \\( (n - 1)^2 n \\) So subtracting them: \\[\nn^2(n - 1) - (n - 1)^2 n = n(n - 1)[n - (n - 1)] = n(n - 1)[n - n + 1] = n(n - 1)(1) = n(n - 1)\n\\] So the denominator simplifies to n(n - 1). Therefore, after rationalizing, the original fraction becomes: \\[\n\\frac{n \\sqrt{n - 1} - (n - 1) \\sqrt{n}}{n(n - 1)}\n\\]",
+   "token_count": 175
+  },
+  {
+   "start": 26,
+   "end": 26,
+   "label": "reflecting",
+   "text": "Hmm, that seems promising.",
+   "token_count": 4
+  },
+  {
+   "start": 27,
+   "end": 34,
+   "label": "logical_deduction",
+   "text": "Let me simplify this expression further. Let's split the numerator: First term: \\( n \\sqrt{n - 1} \\)\nSecond term: \\( - (n - 1) \\sqrt{n} \\) Dividing each term by the denominator n(n - 1): First term becomes: \\( \\frac{n \\sqrt{n - 1}}{n(n - 1)} = \\frac{\\sqrt{n - 1}}{n - 1} = \\frac{1}{\\sqrt{n - 1}} \\) Second term becomes: \\( \\frac{ - (n - 1) \\sqrt{n} }{n(n - 1)} = \\frac{ - \\sqrt{n} }{n } = \\frac{ -1 }{ \\sqrt{n} } \\) So putting it all together, the original fraction simplifies to: \\[\n\\frac{1}{\\sqrt{n - 1}} - \\frac{1}{\\sqrt{n}}\n\\]",
+   "token_count": 100
+  },
+  {
+   "start": 35,
+   "end": 36,
+   "label": "reflecting",
+   "text": "Wow! That's a significant simplification.",
+   "token_count": 5
+  },
+  {
+   "start": 37,
+   "end": 39,
+   "label": "logical_deduction",
+   "text": "So each term in the sum can be written as the difference of reciprocals of square roots. Therefore, the entire sum becomes: \\[\n\\sum_{n=2}^{10000} \\left( \\frac{1}{\\sqrt{n - 1}} - \\frac{1}{\\sqrt{n}} \\right )\n\\]",
+   "token_count": 33
+  },
+  {
+   "start": 40,
+   "end": 40,
+   "label": "reflecting",
+   "text": "This is a telescoping series!",
+   "token_count": 5
+  },
+  {
+   "start": 41,
+   "end": 41,
+   "label": "recalling_knowledge",
+   "text": "In telescoping series, most terms cancel out when you write them all out.",
+   "token_count": 13
+  },
+  {
+   "start": 42,
+   "end": 53,
+   "label": "verifying",
+   "text": "Let me verify that. If we expand the sum starting from n=2 to n=10000: For n=2: \\( \\frac{1}{\\sqrt{1}} - \\frac{1}{\\sqrt{2}} \\) For n=3: \\( \\frac{1}{\\sqrt{2}} - \\frac{1}{\\sqrt{3}} \\) For n=4: \\( \\frac{1}{\\sqrt{3}} - \\frac{1}{\\sqrt{4}} \\) ... For n=10000: \\( \\frac{1}{\\sqrt{9999}} - \\frac{1}{\\sqrt{10000}} \\) When we add all these terms together, the intermediate terms cancel out: - The \\( -\\frac{1}{\\sqrt{2}} \\) from n=2 cancels with the \\( \\frac{1}{\\sqrt{2}} \\) from n=3. - Similarly, the \\( -\\frac{1}{\\sqrt{3}} \\) from n=3 cancels with the \\( \\frac{1}{\\sqrt{3}} \\) from n=4. - This pattern continues all the way up to the term \\( -\\frac{1}{\\sqrt{9999}} \\) from n=9999 (if we were writing it out) canceling with the \\( \\frac{1}{\\sqrt{9999}} \\) from n=10000. Therefore, the only terms that don't cancel are the very first term of the first expression and the very last term of the last expression.",
+   "token_count": 141
+  },
+  {
+   "start": 54,
+   "end": 59,
+   "label": "logical_deduction",
+   "text": "Specifically: The total sum is \\( \\frac{1}{\\sqrt{1}} - \\frac{1}{\\sqrt{10000}} \\) Simplify that: \\( \\frac{1}{1} - \\frac{1}{100} = 1 - 0.01 = 0.99 \\) But since we are dealing with exact terms, we can write it as: \\( 1 - \\frac{1}{100} = \\frac{100}{100} - \\frac{1}{100} = \\frac{99}{100} \\)",
+   "token_count": 47
+  },
+  {
+   "start": 60,
+   "end": 61,
+   "label": "concluding",
+   "text": "So the sum equals 99/100, which is 0.99. Therefore, the final answer should be 99/100.",
+   "token_count": 15
+  },
+  {
+   "start": 62,
+   "end": 73,
+   "label": "verifying",
+   "text": "But let me double-check to ensure I haven't missed anything. Let's confirm the steps again. 1. Original term: 1 / [n sqrt(n-1) + (n-1) sqrt(n)] 2. Multiply numerator and denominator by the conjugate: n sqrt(n-1) - (n-1) sqrt(n) 3. Denominator becomes n(n - 1) after expanding. 4. Numerator after expansion becomes n sqrt(n - 1) - (n - 1) sqrt(n) 5. Divide each term by n(n - 1) to get [1/sqrt(n-1) - 1/sqrt(n)]",
+   "token_count": 73
+  },
+  {
+   "start": 74,
+   "end": 75,
+   "label": "concluding",
+   "text": "6. Therefore, each term in the sum telescopes, leading to 1 - 1/100 = 99/100.",
+   "token_count": 15
+  },
+  {
+   "start": 76,
+   "end": 78,
+   "label": "verifying",
+   "text": "Yes, that seems correct. So the sum telescopes, and the upper limit is 10000, which gives sqrt(10000) = 100. Therefore, 1/sqrt(10000) = 1/100.",
+   "token_count": 23
+  },
+  {
+   "start": 79,
+   "end": 80,
+   "label": "concluding",
+   "text": "So the total sum is 1 - 1/100 = 99/100. I think this is solid.",
+   "token_count": 15
+  },
+  {
+   "start": 81,
+   "end": 82,
+   "label": "reflecting",
+   "text": "The key insight was recognizing that rationalizing the denominator would lead to a telescoping series. The rest is just expanding and observing the cancellation.",
+   "token_count": 24
+  },
+  {
+   "start": 83,
+   "end": 84,
+   "label": "verifying",
+   "text": "Since the problem goes up to n=10000, the last term is 1/100, which gives the result. No steps seem missing here, and the arithmetic checks out.",
+   "token_count": 26
+  },
+  {
+   "start": 85,
+   "end": 85,
+   "label": "concluding",
+   "text": "**Final Answer**\n\\boxed{\\dfrac{99}{100}}",
+   "token_count": 3
+  }
+ ],
+ "summary": {
+  "total_token_count": 861,
+  "restating_problem": {
+   "token_count": 94,
+   "percentage": 10.92
+  },
+  "logical_deduction": {
+   "token_count": 355,
+   "percentage": 41.23
+  },
+  "reflecting": {
+   "token_count": 61,
+   "percentage": 7.08
+  },
+  "verifying": {
+   "token_count": 263,
+   "percentage": 30.55
+  },
+  "correcting_itself": {
+   "token_count": 0,
+   "percentage": 0.0
+  },
+  "recalling_knowledge": {
+   "token_count": 40,
+   "percentage": 4.65
+  },
+  "concluding": {
+   "token_count": 48,
+   "percentage": 5.57
+  }
+ }
+}

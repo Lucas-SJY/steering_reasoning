@@ -1,0 +1,83 @@
+# One pod, one GPU, forward passes only. Do not apply by hand: ./run.sh submit renders the
+# ${...} placeholders from its config and creates the two Secrets this depends on.
+#
+# Memory: Qwen3-8B in bf16 is ~16.4G of GPU memory; with output_hidden_states on the longest
+# trace (~12k tokens) the 37 hidden states add ~3.6G. No LM head is loaded, so there is no
+# [seq, vocab] logits tensor. Without the head the weights are ~15.1G, so a 24G card fits; a
+# trace whose full hidden states do not fit falls back to hooks (see extract.py). The default
+# takes any bf16-capable (Ampere or newer) card of 23G+ behind the generic nvidia.com/gpu key:
+# A10, RTX 3090/4090, L4, A5000, RTX 5000 Ada, L40, L40S -- several hundred cards, none behind
+# the namespace's A100 quota (A100s are often all taken). Switch with STEER_GPU_KEY /
+# STEER_GPU_PRODUCTS in run.sh, e.g. nvidia.com/a100 and
+# '["NVIDIA-A100-SXM4-80GB","NVIDIA-A100-80GB-PCIe","NVIDIA-A100-PCIE-40GB"]'.
+#
+# Disk: the model (~16G, downloaded from the Hub into ${HF_HOME}) and the feature memmaps (~20G
+# for 8B: 10 candidate layers x 190k spans x 4096 x fp16, plus every layer for the 14k-span
+# sample) go to node-local scratch; only the results (tens of MB) are written to the PVC. The
+# PVC lives in the UCSD Ceph cluster: a pod scheduled far from it (e.g. NMSU) read the cached
+# 16G model so slowly that loading had not finished after 15 minutes, while a fresh Hub
+# download takes a few. Set STEER_HF_HOME=/data/hf to use the PVC's cache instead.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${JOB_NAME}
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 604800
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets:
+        - name: steering-repre-registry
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: nvidia.com/gpu.product
+                    operator: In
+                    values: ${GPU_PRODUCTS}
+                  # Its CSI plugin hung staging an RBD volume for 17+ hours (Nov 2026; see ../train).
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - tu.gp-engine.greatplains.net
+      containers:
+        - name: steer
+          image: ${IMAGE}
+          imagePullPolicy: Always
+          command: ["bash", "-c"]
+          args:
+            - >-
+              python -m steer_verify all --model ${MODEL} --work-dir /scratch/work
+              --out-dir /data/steering_repre/${RUN_NAME} ${EXTRA_ARGS}
+          env:
+            - name: HF_HOME
+              value: ${HF_HOME}
+          envFrom:
+            - secretRef:
+                name: steering-repre-env   # HF_TOKEN only
+          # NRP policy: cpu limit/request <= 1.2 and GPU request == limit; all equal here.
+          resources:
+            requests:
+              ${GPU_KEY}: 1
+              cpu: "2"
+              memory: 24Gi
+              ephemeral-storage: 64Gi
+            limits:
+              ${GPU_KEY}: 1
+              cpu: "2"
+              memory: 24Gi
+              ephemeral-storage: 64Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: scratch
+              mountPath: /scratch
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ${PVC_NAME}
+        - name: scratch
+          emptyDir:
+            sizeLimit: 64Gi
